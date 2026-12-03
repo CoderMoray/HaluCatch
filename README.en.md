@@ -23,7 +23,7 @@ When AI executes a Skill, the most common failure isn't "can't do" — it's **"t
 2. **Ambiguous rules** — natural-language business logic open to multiple interpretations
 3. **Missing guardrails** — AI confidently delivers wrong conclusions with no way to tell
 
-HaluCatch scans a Skill package and rates it across four dimensions: Foundation, Code, Rules, and Guardrails.
+HaluCatch scans a Skill package and rates it across five dimensions: Foundation, Code, Rules, Guardrails, and Complexity.
 
 ---
 
@@ -38,7 +38,7 @@ flowchart TD
   E --> F["File listing → done"]
   D -->|Standard audit| G["L1: Get file listing"]
   G --> H{"Phase 0: Classify"}
-  H -->|Code-Engineered| I["L2: Four-dimension audit<br/>(Foundation/Code/Rules/Guardrails)"]
+  H -->|Code-Engineered| I["L2: Five-dimension audit<br/>(Foundation/Code/Rules/Guardrails/Complexity)"]
   H -->|Methodology| J["L2: Methodology + Guardrails"]
   H -->|Uncertain| K["Ask user"]
   K --> H
@@ -70,14 +70,16 @@ Just tell the AI the target Skill path. It runs the script, performs the audit, 
 Please audit this Skill with HaluCatch: /path/to/target-skill
 ```
 
-After completion, three reports land in the `reports/` directory:
+After completion, three reports are written (default directory `halucatch/reports/`, overridable via `--output-dir`):
 
 ```
 reports/
-├── HaluCatch-report-YYYY-MM-DD.md          ← Technical (engineers)
-├── HaluCatch-report-YYYY-MM-DD-plain.md    ← Plain language (business)
-└── HaluCatch-report-YYYY-MM-DD-action.md   ← Fix guide (next AI session)
+├── HaluCatch-report-v1.8.8-2026-07-19.md          ← Technical (engineers)
+├── HaluCatch-report-v1.8.8-2026-07-19-标准版.md     ← Plain language (business)
+└── HaluCatch-report-v1.8.8-2026-07-19-行动版.md     ← Fix guide (next AI session)
 ```
+
+*The `-标准版` / `-行动版` filename suffixes stay in Chinese regardless of report language.*
 
 | Version | Audience | Content |
 |---------|----------|---------|
@@ -109,46 +111,48 @@ After the audit, the AI asks whether to apply fixes (Execute / Skip / Suggest) �
 
 ```
 HaluCatch/
-├── SKILL.md                  ← Workflow instructions (AI reads)
-├── halucatch_core.py         ← Backward-compatible entry (14 lines, imports halucatch package)
-├── halucatch/                ← Core package (11 modules, zero dependencies)
-│   ├── __init__.py
-│   ├── config.py             ← MESSAGES i18n dict + locale detection
-│   ├── scanner.py            ← File scanning + version extraction
-│   ├── classifier.py         ← Skill type classification
-│   ├── evaluators/           ← Four-dimension assessment + methodology
-│   │   ├── __init__.py
-│   │   ├── foundation.py     ← Foundation (paths/validation/dependencies)
-│   │   ├── code_risks.py     ← Code risk scanning (tamper points)
-│   │   ├── rules.py          ← Rules assessment (definitions/boundaries/fuzzy)
-│   │   ├── guardrails.py     ← Guardrails assessment (safety/prohibitions/misuse)
-│   │   └── methodology.py    ← Methodology assessment (steps/branches/error handling)
-│   ├── reporter.py           ← Three-version report generator
-│   └── cli.py                ← CLI entry + flow orchestration
-├── README.md                 ← Project overview (zh-CN)
-├── README.en.md              ← English version
-├── docs/
-│   ├── CHANGELOG.md
+├── README.md / README.en.md    ← Project overview (zh-CN / EN)
+├── config.yaml                 ← AI execution config (default language etc.)
+├── manifest.json · pyproject.toml · cliff.toml
+├── halucatch/                  ← Shippable Skill directory
+│   ├── SKILL.md                ← Workflow instructions (AI reads)
 │   ├── FAQ.md
-│   ├── decision-flowchart.html
-│   └── decision-flowchart-prompt.md
-├── tests/
-│   ├── __init__.py
-│   └── test_halucatch.py     ← 24 unit tests
-├── scripts/
-│   ├── release.sh
-│   ├── lint-paths.sh
-│   ├── build-skillhub.sh
-│   ├── check-file-size.sh
-│   └── sync-version.sh       ← Single-source version sync
-└── .gitignore
+│   ├── halucatch_core.py       ← Backward-compatible entry (~20 lines, imports halucatch package)
+│   ├── halucatch/              ← Core package (14 .py files, zero dependencies)
+│   │   ├── __init__.py         ← Version only
+│   │   ├── __main__.py         ← python -m halucatch entry
+│   │   ├── .halucatch_config.yaml ← Package-level default language
+│   │   ├── config.py           ← MESSAGES (zh-CN/en) + locale detection
+│   │   ├── scanner.py          ← File scanning + version extraction
+│   │   ├── classifier.py       ← Skill type classification
+│   │   ├── evaluators/         ← Five-dimension assessment + methodology
+│   │   │   ├── foundation.py   ← Foundation (paths/validation/dependencies)
+│   │   │   ├── code_risks.py   ← Code risk scanning (multi-language)
+│   │   │   ├── rules.py        ← Rules (definitions/boundaries/fuzzy)
+│   │   │   ├── guardrails.py   ← Guardrails (11 items; 8 for tool/methodology)
+│   │   │   ├── complexity.py   ← Complexity (11 weighted indicators /10)
+│   │   │   └── methodology.py  ← Methodology (used for Methodology-type)
+│   │   ├── reporter.py         ← Three-version report generator
+│   │   └── cli.py              ← CLI entry + flow orchestration
+│   └── reports/                ← Default report output directory
+├── scripts/                    ← Release/build scripts
+│   ├── release.sh · bump-version.sh · generate-changelog.sh · sync-version.sh
+│   ├── build-skillhub.sh · build-clawhub.sh · build-agentskills.sh
+│   ├── check-file-size.sh · lint-paths.sh · inject-frontmatter.sh
+│   └── build-standalone.py · pre-push
+├── docs/                       ← Website source (FAQ / CHANGELOG / flowchart / en / blogs)
+├── web/                        ← Website build output (incl. report previews)
+├── outputs/                    ← Build outputs
+└── tests/
+    ├── __init__.py
+    └── test_halucatch.py       ← 32 unit tests
 ```
 
 ---
 
 ## Multi-Language Support
 
-HaluCatch supports Chinese (Simplified/Traditional) and English output, auto-switching based on user language:
+HaluCatch supports Simplified Chinese and English output, auto-switching based on user language:
 
 ```bash
 # Auto-detect (default, recommended)
@@ -161,28 +165,33 @@ python3 halucatch_core.py --skill-dir /path/to/skill --lang zh-CN
 python3 halucatch_core.py --skill-dir /path/to/skill --lang en
 ```
 
-**For AI usage**: The AI detects user language from `<response_language>` and automatically passes the `--lang` parameter. No manual configuration needed. See [SKILL.md](SKILL.md) for the AI Execution Guide.
+**For AI usage**: The AI detects user language from `<response_language>` and automatically passes the `--lang` parameter. No manual configuration needed. See [halucatch/SKILL.md](halucatch/SKILL.md) for the AI Execution Guide.
 
 ---
 
-## Four-Dimension Audit Framework
+## Five-Dimension Audit Framework
 
 | Dimension | What it checks | Method |
 |-----------|---------------|--------|
 | 🏗️ **Foundation** | Data pipeline stability (.py / paths / validate) | Script scan |
 | 🤖 **Code** | Code quality risks (path joins, silent overwrite, missing timeout, div-by-zero) | Script scan |
 | 📝 **Rules** | Business logic ambiguity (mappings, boundaries, defaults) | AI judgment |
-| 🛡️ **Guardrails** | Interpretation guardrails (prohibitions, frameworks, self-checks) | AI judgment |
+| 🛡️ **Guardrails** | Interpretation guardrails (prohibitions, frameworks, self-checks, error reporting, output determinism) | AI judgment + script scan |
+| 📐 **Complexity** | Structural maintainability (heading depth / reference chains / redundancy / tables / instruction density; lower = better) | Script scan |
+
+Foundation/Code/Complexity are hard script scans and trustworthy; Rules/Guardrails depend on how well the Skill documents itself — treat AI-judged items as a reference, not a verdict.
 
 > **Language-agnostic design**: Methodology and guardrail checks don't use keyword regex.
 > Instead, structural signal density (checklist rows, warning icon count, table count,
 > negation-word frequency) evaluates branching coverage and guardrail completeness across
 > languages. Both Chinese "如果…则…" and English "REJECT IMMEDIATELY IF" are correctly detected.
 
-> **Tiered guardrails**: Code-Engineered Skills are subdivided into Analysis-type (all 8 guardrail
-> items, including data source/timeliness/confidence) and Tool-type (streamlined to 5 items).
-> Methodology Skills also use 5 items. This avoids false positives from checking irrelevant
-> "data timeliness" criteria on tool-library Skills like xlsx/pptx.
+> **Tiered guardrails**: Guardrail checks are tiered by Skill type — Analysis-type Code-Engineered
+> Skills get all **11 items** (output format / prohibitions / self-check / confidence / data source /
+> error fallback / timeliness / assumptions / error reporting / confirmation before action /
+> output determinism); Tool-type and Methodology Skills skip confidence / data source / timeliness
+> and get **8 core items**. This avoids false positives from checking irrelevant "data source /
+> timeliness" criteria on tool-library Skills like xlsx/pptx.
 
 ---
 
@@ -241,21 +250,19 @@ python3 -m halucatch --skill-dir /path/to/skill
 ## Testing
 
 ```bash
-pytest tests/ -v    # 24 tests, all passing
+pytest tests/ -v    # 32 tests, all passing
 # Or run directly
 python3 tests/test_halucatch.py
 ```
 
-Battle-tested on 10 Skills of different types:
+Battle-tested on 10 Skills of different types (guardrail denominators evolve with releases — re-run to confirm current scores):
 
-| Skill | Type | Guardrails |
-|-------|------|------------|
-| find-skills / agent-browser / edgeone-deploy | Methodology | 🟡 Gaps 3/5 |
-| xlsx / pptx | Tool | 🟡 Gaps 3/5 |
-| skill-sharpener (ClawHub) | Analysis | 🟡 Gaps 5/8 |
-| neodata-financial-search | Analysis | 🟢 Solid 7/8 |
-| data-validation | Embedded Python | 🟡 Gaps 5/8 |
-| HaluCatch (self-audit) | Code-Engineered | 🟢 Solid 8/8 |
+| Skill | Type |
+|-------|------|
+| find-skills / agent-browser / edgeone-deploy | Methodology |
+| xlsx / pptx | Tool |
+| skill-sharpener (ClawHub) / data-validation | Analysis |
+| neodata-financial-search / HaluCatch (self-audit) | Code-Engineered |
 
 ---
 
@@ -271,7 +278,7 @@ A: Yes. HaluCatch automatically classifies it as "Methodology" and skips Foundat
 A: Check the `-action.md` report in the same directory — it contains specific fix instructions and a validation checklist.
 
 **Q: Why do Tool-type Skills score lower on Guardrails than Analysis-type?**
-A: Guardrail checks are tiered — Tool-type Skills only check 5 core items (skipping irrelevant data source/timeliness checks). Different denominators mean scores can't be compared directly.
+A: Guardrail checks are tiered — Analysis-type Code-Engineered Skills get all 11 items, while Tool-type and Methodology Skills skip confidence/data source/timeliness and get 8 core items. Different denominators mean scores can't be compared directly.
 
 **Q: Can HaluCatch auto-fix the issues it finds?**
 A: No. HaluCatch is a diagnostic tool, not an auto-fix tool. The action report provides fix guidance, but fixes must be applied manually (by you or an AI).

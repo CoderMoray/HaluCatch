@@ -25,7 +25,7 @@ AI 执行 Skill 时，最常见的问题不是「不会做」，而是**以为�
 2. **规则歧义** — 自然语言描述的业务逻辑能被多种理解
 3. **缺解读护栏** — AI 产出自信的错误结论，用户无从分辨
 
-HaluCatch 扫描一个 Skill 包，从地基/代码/规则/护栏四维度给出评级与修复建议。
+HaluCatch 扫描一个 Skill 包，从地基/代码/规则/护栏/复杂度五维度给出评级与修复建议。
 
 ---
 
@@ -47,13 +47,13 @@ HaluCatch 扫描一个 Skill 包，从地基/代码/规则/护栏四维度给出
 请用 HaluCatch 审查这个 Skill：/path/to/target-skill
 ```
 
-审查完成后，当前目录 `reports/` 下生成三份报告：
+审查完成后输出三份报告（默认目录 `halucatch/reports/`，可用 `--output-dir` 指定）：
 
 ```
 reports/
-├── HaluCatch-report-2026-06-17.md           ← 专业版（工程人员）
-├── HaluCatch-report-2026-06-17-标准版.md      ← 标准版（业务方）
-└── HaluCatch-report-2026-06-17-行动版.md      ← 修复指引
+├── HaluCatch-report-v1.8.8-2026-07-19.md          ← 专业版（工程人员）
+├── HaluCatch-report-v1.8.8-2026-07-19-标准版.md     ← 标准版（业务方）
+└── HaluCatch-report-v1.8.8-2026-07-19-行动版.md     ← 修复指引
 ```
 
 | 版本 | 目标读者 | 内容 |
@@ -86,45 +86,48 @@ reports/
 
 ```
 HaluCatch/
-├── SKILL.md                  ← 流程指令（AI 读）
-├── halucatch_core.py         ← 向后兼容入口（14 行，导入 halucatch 包）
-├── halucatch/                ← 核心包（11 个模块，零依赖）
-│   ├── __init__.py
-│   ├── config.py             ← MESSAGES 双语字典 + 语言检测
-│   ├── scanner.py            ← 文件扫描 + 版本号提取
-│   ├── classifier.py         ← Skill 类型判定
-│   ├── evaluators/           ← 四维评估 + 方法论
-│   │   ├── __init__.py
-│   │   ├── foundation.py     ← 地基评估（路径/校验/依赖）
-│   │   ├── code_risks.py     ← 代码风险扫描（篡改点）
-│   │   ├── rules.py          ← 规则评估（口径/边界/模糊）
-│   │   ├── guardrails.py     ← 护栏评估（安全/禁止/误用）
-│   │   └── methodology.py    ← 方法论评估（步骤/分支/错误处理）
-│   ├── reporter.py           ← 三版报告生成器
-│   └── cli.py                ← 命令行入口 + 流程协调
-├── README.md                 ← 项目说明
-├── scripts/                  ← 发布/构建脚本
-│   ├── release.sh            ← 一键发布（8 步自动流程）
-│   ├── build-skillhub.sh     ← SkillHub 包构建
-│   ├── generate-changelog.sh ← 自动生成 CHANGELOG
-│   └── bump-version.sh       ← 版本号升级
-├── docs/
-│   ├── CHANGELOG.md
+├── README.md / README.en.md    ← 项目说明（中 / 英）
+├── config.yaml                 ← AI 执行配置（默认语言等）
+├── manifest.json · pyproject.toml · cliff.toml
+├── halucatch/                  ← 可发布的 Skill 目录
+│   ├── SKILL.md                ← 流程指令（AI 读）
 │   ├── FAQ.md
-│   ├── decision-flowchart.html
-│   └── decision-flowchart-prompt.md
-├── tests/
-│   ├── __init__.py
-│   └── test_halucatch.py     ← 24 个单元测试
-├── cliff.toml                ← git-cliff Changelog 配置
-└── .gitignore
+│   ├── halucatch_core.py       ← 向后兼容入口（~20 行，导入 halucatch 包）
+│   ├── halucatch/              ← 核心包（14 个 .py，零依赖）
+│   │   ├── __init__.py         ← 仅导出版本号
+│   │   ├── __main__.py         ← python -m halucatch 入口
+│   │   ├── .halucatch_config.yaml ← 包内默认语言配置
+│   │   ├── config.py           ← MESSAGES(zh-CN/en) + detect_system_locale
+│   │   ├── scanner.py          ← 文件扫描 + 版本号提取
+│   │   ├── classifier.py       ← Skill 类型判定
+│   │   ├── evaluators/         ← 五维评估 + 方法论
+│   │   │   ├── foundation.py   ← 地基评估（路径/校验/依赖）
+│   │   │   ├── code_risks.py   ← 代码风险扫描（多语言）
+│   │   │   ├── rules.py        ← 规则评估（口径/边界/模糊）
+│   │   │   ├── guardrails.py   ← 护栏评估（11 项，工具库/方法论分层 8 项）
+│   │   │   ├── complexity.py   ← 复杂度评估（11 项指标加权 /10）
+│   │   │   └── methodology.py  ← 方法论评估（纯方法论型用）
+│   │   ├── reporter.py         ← 三版报告生成器
+│   │   └── cli.py              ← 命令行入口 + 流程协调
+│   └── reports/                ← 报告默认输出目录
+├── scripts/                    ← 发布/构建脚本
+│   ├── release.sh · bump-version.sh · generate-changelog.sh · sync-version.sh
+│   ├── build-skillhub.sh · build-clawhub.sh · build-agentskills.sh
+│   ├── check-file-size.sh · lint-paths.sh · inject-frontmatter.sh
+│   └── build-standalone.py · pre-push
+├── docs/                       ← 在线站点源码（FAQ / CHANGELOG / 流程图 / en / blogs）
+├── web/                        ← 站点构建产物（含三版报告在线预览）
+├── outputs/                    ← 构建输出
+└── tests/
+    ├── __init__.py
+    └── test_halucatch.py       ← 32 个单元测试
 ```
 
 ---
 
 ## 多语言支持
 
-HaluCatch 支持中文（简/繁）和英文输出，根据用户语言自动切换：
+HaluCatch 支持简体中文和英文输出，根据用户语言自动切换：
 
 ```bash
 # 自动检测（默认，推荐）
@@ -137,26 +140,27 @@ python3 halucatch_core.py --skill-dir /path/to/skill --lang zh-CN
 python3 halucatch_core.py --skill-dir /path/to/skill --lang en
 ```
 
-**AI 使用场景**：AI 从 `<response_language>` 判断用户语言，自动传 `--lang` 参数，无需用户手动配置。详见 [SKILL.md](SKILL.md) 中的「AI 执行指南」。
+**AI 使用场景**：AI 从 `<response_language>` 判断用户语言，自动传 `--lang` 参数，无需用户手动配置。详见 [halucatch/SKILL.md](halucatch/SKILL.md) 中的「AI 执行指南」。
 
 ---
 
-## 四维评估框架
+## 五维评估框架
 
 | 维度 | 检查什么 | 类型 |
 |------|---------|------|
 | 🏗️ **地基** | 数据管线是否稳固（.py/路径/validate） | 代码化扫描 |
 | 🤖 **代码** | 代码质量风险（路径拼接/静默覆盖/超时缺失/除零等） | 代码化扫描 |
 | 📝 **规则** | 业务口径有无歧义（映射/分类/边界） | AI 判断 |
-| 🛡️ **护栏** | 解读规则是否到位（禁令/框架/自检） | AI 判断 |
+| 🛡️ **护栏** | 解读规则是否到位（禁令/框架/自检/错误上报/输出确定性） | AI 判断 + 脚本扫描 |
+| 📐 **复杂度** | 结构可维护性（章节深度/引用链/冗余/表格/指令密度，越低越简洁） | 代码化扫描 |
 
-前三项可靠，第四项需要目标 Skill 作者自觉配合。
+地基/代码/复杂度为纯脚本硬扫描，结果可信；规则/护栏依赖文档自述质量，AI 判断项仅作参考。
 
 > **跨语言设计**: 方法论和护栏检查不使用关键词正则，而是通过结构信号密度
 > （条件清单行数、警示图标数、表格数、否定词密度）跨语言评估分支覆盖和护栏完整度。
 > 中文「如果…则…」和英文「REJECT IMMEDIATELY IF」都能正确识别。
 
-> **分层策略**: 代码工程型 Skill 细分为三档——分析型（全 8 项护栏，含数据来源/时效性/置信度）、工具库型（精简 5 项）、纯方法论型（精简 5 项）。避免对 xlsx/pptx 等工具库 Skill 检查不必要的「数据时效性/来源」项。
+> **分层策略**: 护栏检查按 Skill 类型分层——代码工程型分析档全 **11 项**（输出格式/禁令/自检/置信度/数据来源/错误回退/时效性/前提假设/错误上报/操作确认/输出确定性）；工具库型与纯方法论型跳过「置信度/数据来源/时效性」3 项，按 **8 项**核心护栏评估，避免对 xlsx/pptx 等工具库 Skill 检查不必要的「数据时效性/来源」项。
 
 ---
 
@@ -215,21 +219,19 @@ python3 -m halucatch --skill-dir /path/to/skill
 ## 测试
 
 ```bash
-pytest tests/ -v    # 24 个用例全部通过
+pytest tests/ -v    # 32 个用例全部通过
 # 或直接运行测试模块
 python3 tests/test_halucatch.py
 ```
 
-已对 10 个不同类型 Skill 完成实战验证：
+已对 10 个不同类型 Skill 完成实战验证（护栏得分分母随版本演进，请以重跑为准）：
 
-| Skill | 类型 | 护栏 |
-|-------|------|------|
-| find-skills / agent-browser / edgeone-deploy | 方法论 | 🟡 缺项 3/5 |
-| xlsx / pptx | 工具库型 | 🟡 缺项 3/5 |
-| skill-sharpener (ClawHub) | 分析型 | 🟡 缺项 5/8 |
-| neodata-financial-search | 分析型 | 🟢 到位 7/8 |
-| data-validation | 嵌入式 Python | 🟡 缺项 5/8 |
-| HaluCatch (自审查) | 代码工程 | 🟢 到位 8/8 |
+| Skill | 类型 |
+|-------|------|
+| find-skills / agent-browser / edgeone-deploy | 方法论 |
+| xlsx / pptx | 工具库型 |
+| skill-sharpener (ClawHub) / data-validation | 分析型 |
+| neodata-financial-search / HaluCatch（自审查） | 代码工程 |
 
 ---
 
@@ -245,7 +247,7 @@ A: 可以。HaluCatch 会自动分类为「纯方法论型」并跳过地基/代
 A: 看同目录下的 `-行动版.md` 报告，它包含具体修复方案和验证检查点。
 
 **Q: 为什么工具库型 Skill 的护栏分数比分析型低？**
-A: 护栏检查按类型分层——工具库型只查 5 项核心项（跳过不必要的数据来源/时效性检查），分母不同，分数不可直接比较。
+A: 护栏检查按类型分层——代码工程分析型查全 11 项，工具库型与纯方法论型跳过「置信度/数据来源/时效性」3 项、按 8 项核心护栏评估；分母不同，分数不可直接比较。
 
 **Q: 审查结果能自动修复吗？**
 A: 不能。HaluCatch 是诊断工具，不是自动修复工具。行动版报告提供修复指引，但修改需要你（或 AI）手动执行。

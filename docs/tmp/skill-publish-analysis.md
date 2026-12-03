@@ -1,5 +1,7 @@
 # Skill 一键发布流程 —— 方法论拆解与 Skill 化分析
 
+> ⚠️ 历史分析稿：基于 v1.7.1 发布体系（当时 `release.sh` 为 7 步）。当前为 12 步，以 `scripts/release.sh` 为准。
+
 ## 来源
 
 基于 HaluCatch 项目的完整发布体系（`scripts/release.sh` 及其依赖脚本）进行逆向工程，提炼出可复用的「一键发布 Skill」模板与方法论。

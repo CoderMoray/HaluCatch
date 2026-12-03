@@ -324,7 +324,7 @@ blog_posts:
       icon: https://juejin.cn/favicon.ico
       color: "#1e80ff"
       title: AI Skill 也会"说胡话"？我做了一个执行可靠性审查工具
-      desc: 介绍 HaluCatch 的设计思路、四维评估框架和实战案例
+      desc: 介绍 HaluCatch 的设计思路、五维评估框架和实战案例
       url: https://juejin.cn/post/7656841584964599842
     - platform: CSDN
       icon: https://g.csdnimg.cn/static/logo/favicon.ico

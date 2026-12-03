@@ -184,7 +184,7 @@
         <span>HaluCatch 会在电脑上写文件吗？</span>
         <svg class="faq-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="faq-a"><p>会。审查完成后自动在 <code>HaluCatch/reports/</code> 目录生成三份报告（标准版、专业版、行动版 .md 文件）。不会修改目标 Skill 目录中的任何文件。如需自定义输出路径，使用 <code>--output-dir</code> 参数。<br><br><strong>Q: 审查结果长什么样？</strong><br><br>标准版报告示例（白话、零术语，给非技术用户看）：<br><br><pre><code># HaluCatch 审计报告 — my-skill<br><br>## 📌 一句话总结<br><br>🟢 3 通过 · ⚠️ 2 注意 · 💡 3 可优化<br><br>## 🎯 核心结论<br><br>| 地基 | 代码 | 规则 | 护栏 | 复杂度 |<br>|:--:|:--:|:--:|:--:|:--:|<br>| 🟢 稳固 6/6 | 🟢 干净 90/90 | 🟡 有歧义 4/6 | 🟢 到位 11/11 | 🟡 注意 2.2/10 |<br><br>### 做的不错 👍<br>- ✅ 有固化脚本兜底核心任务<br><br>### 需要注意的方面<br>- ⚠️ 存在模糊表述 ['大概']（说明书写了模糊词，AI 可能会猜错）</code></pre><br><br>包含专业版（11 项指标表 + KaTeX 公式）和行动版（修复清单）。完整示例：运行 <code>python3 halucatch_core.py --skill-dir .</code> 审自己的项目，或查看 [在线 Demo](https://codermoray.github.io/HaluCatch/) 的交互式报告预览。</p></div>
+      <div class="faq-a"><p>会。审查完成后自动在 HaluCatch 仓库的 <code>halucatch/reports/</code> 目录生成三份报告（标准版、专业版、行动版 .md 文件）。不会修改目标 Skill 目录中的任何文件。如需自定义输出路径，使用 <code>--output-dir</code> 参数。<br><br><strong>Q: 审查结果长什么样？</strong><br><br>标准版报告示例（白话、零术语，给非技术用户看）：<br><br><pre><code># HaluCatch 审计报告 — my-skill<br><br>## 📌 一句话总结<br><br>🟢 3 通过 · ⚠️ 2 注意 · 💡 3 可优化<br><br>## 🎯 核心结论<br><br>| 地基 | 代码 | 规则 | 护栏 | 复杂度 |<br>|:--:|:--:|:--:|:--:|:--:|<br>| 🟢 稳固 6/6 | 🟢 干净 90/90 | 🟡 有歧义 4/6 | 🟢 到位 11/11 | 🟡 注意 2.2/10 |<br><br>### 做的不错 👍<br>- ✅ 有固化脚本兜底核心任务<br><br>### 需要注意的方面<br>- ⚠️ 存在模糊表述 ['大概']（说明书写了模糊词，AI 可能会猜错）</code></pre><br><br>包含专业版（11 项指标表 + KaTeX 公式）和行动版（修复清单）。完整示例：运行 <code>python3 halucatch_core.py --skill-dir .</code> 审自己的项目，或查看 [在线 Demo](https://codermoray.github.io/HaluCatch/) 的交互式报告预览。</p></div>
     </div>
 <div class="faq-item">
       <button class="faq-q" onclick="toggleFaqItem(this)">
@@ -198,7 +198,7 @@
         <span>为什么工具库型 Skill 的护栏分数看起来比分析型低？</span>
         <svg class="faq-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="faq-a"><p>护栏检查按类型分层——工具库型只查 5 项核心项（跳过数据来源/时效性/置信度），分析型查全 8 项。分母不同，分数不可直接比较。</p></div>
+      <div class="faq-a"><p>护栏检查按类型分层——代码工程分析型查全 11 项，工具库型与纯方法论型跳过「置信度/数据来源/时效性」3 项、按 8 项核心护栏评估。分母不同，分数不可直接比较。</p></div>
     </div>
 <div class="faq-item">
       <button class="faq-q" onclick="toggleFaqItem(this)">
@@ -224,7 +224,7 @@
         <span>为什么有些 Skill 被分类为「代码工程型」而有些是「纯方法论型」？</span>
         <svg class="faq-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="faq-a"><p>含 .py 文件、或 SKILL.md 中嵌入了 <code>\</code>\<code>\</code>python` 代码块、或引用了 pandas 等数据处理库的 Skill → 代码工程型（启用全四维评估）。其余 → 纯方法论型（只查方法论+护栏）。</p></div>
+      <div class="faq-a"><p>含 .py 文件、或 SKILL.md 中嵌入了 <code>\</code>\<code>\</code>python` 代码块、或引用了 pandas 等数据处理库的 Skill → 代码工程型（启用全五维评估）。其余 → 纯方法论型（只查方法论+护栏）。</p></div>
     </div>
 <div class="faq-item">
       <button class="faq-q" onclick="toggleFaqItem(this)">
@@ -238,7 +238,7 @@
         <span>代码风险检查有哪些规则？</span>
         <svg class="faq-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="faq-a"><p>当前 7 条通用规则：异常处理（裸 except: pass）、浮点比较（== 0.0）、除零风险（return 中无保护除法）、硬编码阈值（固定 skiprows）、路径拼接（字符串拼路径）、静默覆盖（open 写模式无警告）、超时缺失（requests 无 timeout）。</p></div>
+      <div class="faq-a"><p>Python 代码 7 条规则：异常处理（裸 except: pass）、浮点比较（== 0.0）、除零风险（return 中无保护除法）、硬编码阈值（固定 skiprows）、路径拼接（字符串拼路径）、静默覆盖（open 写模式无警告）、超时缺失（requests 无 timeout）；Shell/Go/JS/TS/Ruby/Rust/Perl 另有各自规则，另有 2 条跨语言通用规则（硬编码密钥、超长行）。</p></div>
     </div>
 <div class="faq-item">
       <button class="faq-q" onclick="toggleFaqItem(this)">

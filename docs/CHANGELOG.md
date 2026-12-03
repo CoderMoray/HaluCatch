@@ -11,6 +11,9 @@
 
 ## [Unreleased]
 
+### Docs
+- 文档对齐 v1.8.8 代码事实：五维口径、护栏 11/8 项、Python 7 条规则、地基 6 项、方法论 5 项、报告默认目录、站点与博客文案
+- 修复 CLI `--lang auto` 默认值触发 KeyError：auto 回退系统 locale
 
 ---
 

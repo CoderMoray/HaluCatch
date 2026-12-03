@@ -458,8 +458,8 @@ def _script_coverage_ratio(info):
 def check_complexity(info, skill_type='code-engineered'):
     """复杂度与可维护性评估。
 
-    代码工程型：7 项指标 + 脚本覆盖比乘数
-    纯方法论型：5 项指标（无脚本/代码相关），无乘数
+    代码工程型：11 项指标 + 脚本覆盖比乘数
+    纯方法论型：9 项指标（无脚本/代码相关），无乘数
     """
     md = info.get('skill_md', '') or ''
     is_code = skill_type == 'code-engineered'
