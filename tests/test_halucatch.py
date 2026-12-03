@@ -18,6 +18,11 @@ from halucatch.evaluators import (
     check_methodology,
     check_rules,
 )
+from halucatch.evaluators.complexity import (
+    _count_steps,
+    _count_workflow_steps,
+    _instruction_density,
+)
 from halucatch.scanner import scan_folder
 
 # ---- helpers ----
@@ -467,3 +472,43 @@ It is invoked by other skills through its public API.
     assert cov['total_steps'] == 0
     assert cov['multiplier'] == 0.3
     assert abs(cov['score'] - 3.0) < 1e-9
+
+
+def test_chinese_workflow_heading_counted():
+    """中文 ## 工作流 章节内带脚本的步骤应计入覆盖率（issue #1）。"""
+    md = """## 二、环境准备（首次使用）
+### STEP 0.1 安装依赖
+### STEP 0.2 配置邮箱
+### STEP 0.3 验证配置
+
+## 三、工作流
+### STEP 4 渲染预览
+```bash
+python scripts/render_preview.py --contacts data/contacts.csv
+```
+### STEP 5 生成并核对清单
+```bash
+python scripts/send_campaign.py --dry-run
+```
+"""
+    assert _count_steps(md) == 5
+    assert _count_workflow_steps(md) == 2
+
+
+def test_instruction_density_long_sparse_document():
+    """334 行、21 个指令信号 → 不再误判为高密度。"""
+    md = '\n'.join(
+        '必须检查输入格式，确认列名与预期一致。' if i % 16 == 0
+        else f'第 {i} 行是普通说明文字，描述工具的背景与历史。'
+        for i in range(334)
+    )
+    assert _instruction_density(md) < 6
+
+
+def test_instruction_density_short_dense_document():
+    """50 行、10 个指令信号 → 仍判高密度。"""
+    md = '\n'.join(
+        '必须检查输入格式。' if i % 5 == 0 else f'第 {i} 行是普通说明。'
+        for i in range(50)
+    )
+    assert _instruction_density(md) >= 9

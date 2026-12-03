@@ -145,7 +145,7 @@ HaluCatch/
 ├── outputs/                    ← Build outputs
 └── tests/
     ├── __init__.py
-    └── test_halucatch.py       ← 33 unit tests
+    └── test_halucatch.py       ← 36 unit tests
 ```
 
 ---
@@ -250,7 +250,7 @@ python3 -m halucatch --skill-dir /path/to/skill
 ## Testing
 
 ```bash
-pytest tests/ -v    # 33 tests, all passing
+pytest tests/ -v    # 36 tests, all passing
 # Or run directly
 python3 tests/test_halucatch.py
 ```
