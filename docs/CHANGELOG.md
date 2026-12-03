@@ -22,6 +22,18 @@
 
 ---
 
+## [V1.8.9] - 2026-12-03 · `59a5552`
+- 对齐文档与 v1.8.8 代码事实并修复 CLI auto 语言回退
+- Description 收紧触发条件，语言检测改为建议非强制
+- 使用 config 真实 URL 而非全部指向 GitHub；移除 FAQ 完整版
+- 模板去掉硬编码的 GitHub/Releases，由 footer_links 统一生成
+- Description 用被动语态描述能力而非指令语态，保留使用场景
+- 修复零步骤代码工程型 Skill 触发的复杂度解包崩溃
+- 识别中文工作流章节并修正指令密度误判
+
+---
+
+
 ## [V1.8.8] - 2026-07-12 · `a470515`
 - CHANGELOG 补 hash、清 Unreleased 已发布内容
 - Release.sh 重排为 12 步，commit 先于 CHANGELOG（tag 存在 → hash 正确）

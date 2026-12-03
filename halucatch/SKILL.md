@@ -1,7 +1,7 @@
 ---
 name: halucatch
 description: |
-  Evaluates the reliability of AI Skill execution. Assesses whether a Skill's output is trustworthy, reproducible, and withstands business scrutiny when executed by an AI agent. Covers five dimensions: data pipeline integrity, code risk, business logic ambiguity, interpretation guardrails, and code/documentation complexity. Used for auditing AI skills, detecting hallucinations or unreliable outputs, verifying reproducibility, and reviewing safety before deployment. Requires a specific skill directory path as input.
+  Evaluates the reliability of AI Skill execution. Assesses whether a Skill's output is trustworthy, reproducible, and withstands business scrutiny when executed by an AI agent. Covers five dimensions: data pipeline integrity, code risk, business logic ambiguity, interpretation guardrails, and code/documentation complexity. Use when auditing an AI Skill, checking for hallucinations or unreliable outputs, verifying execution reproducibility, or reviewing a Skill's safety before deployment or sharing.
 summary: AI Skill 执行可靠性审查工具。评估一个 Skill 被 AI 执行时，结果是否可信、是否可复现、是否经得起业务推敲。覆盖五维度：地基（数据管线）、代码、规则（业务口径）、护栏（解读指南）、复杂度（可维护性）。
 license: MIT
 allowed-tools:
@@ -10,7 +10,7 @@ allowed-tools:
   - Bash
 compatibility: Requires Python 3.8+; Bash only for local 'python3 halucatch_core.py', no network/arbitrary commands
 author: CoderMoray
-version: 1.8.8
+version: 1.8.9
 metadata:
   hermes:
     tags:
