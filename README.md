@@ -120,7 +120,7 @@ HaluCatch/
 ├── outputs/                    ← 构建输出
 └── tests/
     ├── __init__.py
-    └── test_halucatch.py       ← 32 个单元测试
+    └── test_halucatch.py       ← 33 个单元测试
 ```
 
 ---
@@ -219,7 +219,7 @@ python3 -m halucatch --skill-dir /path/to/skill
 ## 测试
 
 ```bash
-pytest tests/ -v    # 32 个用例全部通过
+pytest tests/ -v    # 33 个用例全部通过
 # 或直接运行测试模块
 python3 tests/test_halucatch.py
 ```

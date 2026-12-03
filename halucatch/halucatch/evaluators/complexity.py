@@ -441,9 +441,10 @@ def _script_coverage_ratio(info):
     workflow_steps = _count_workflow_steps(md)  # 有脚本引用的步骤数
     script_refs = _count_script_refs(info)
 
-    # 无步骤 → 跳过
+    # 无步骤 → 跳过，但仍按同一公式给出 coverage 分数，保持调用方解包一致
     if total_steps == 0:
-        return 0.3, 1.0, total_steps, workflow_steps, script_refs
+        multiplier = 0.3
+        return multiplier, 1.0, total_steps, workflow_steps, script_refs, 10 * multiplier
 
     ratio = min(workflow_steps / total_steps, 1.0)
 

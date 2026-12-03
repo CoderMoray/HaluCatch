@@ -448,3 +448,22 @@ def test_complexity_table_complex():
 """
     result = check_complexity(_make_info(md), 'methodology')
     assert result['raw']['table']['score'] >= 1.5
+
+
+def test_complexity_zero_steps_code_engineered():
+    """代码工程型但 SKILL.md 无步骤标记 → 覆盖比解包不崩溃。"""
+    md = """# Table Helper
+
+This skill provides a helper module for processing tabular data.
+It is invoked by other skills through its public API.
+
+## API
+
+`process(df)` accepts a dataframe and returns a cleaned dataframe.
+"""
+    info = make_info(py_content='def process(df):\n    return df\n', md_content=md)
+    result = check_complexity(info, 'code-engineered')
+    cov = result['raw']['coverage']
+    assert cov['total_steps'] == 0
+    assert cov['multiplier'] == 0.3
+    assert abs(cov['score'] - 3.0) < 1e-9
